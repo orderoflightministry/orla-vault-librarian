@@ -1,0 +1,61 @@
+name: Publish Orla v1.2.1 (one time)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-orla-v1.2.1.yml'
+permissions:
+  contents: write
+concurrency:
+  group: publish-orla-v1.2.1
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'orderoflightministry/orla-vault-librarian'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out verified v1.2.1 source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0c2606ca84a57b4df559609b7fac14a9d34e255b
+          persist-credentials: false
+      - name: Rebuild and test distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^{tree})" = "a1aa4f553d03464c0d3d716e894747a16324e2a7"
+          node --version
+          npm install --ignore-scripts --omit=optional --no-audit --no-fund
+          node prepare-vendor.cjs
+          node build.cjs
+          git diff --exit-code -- main.js
+          node --test tests/*.test.cjs | tee TEST_RESULTS.txt
+          node --check main.js
+          grep -F 'pass 52' TEST_RESULTS.txt
+          node -e 'const m = require("./manifest.json"); if(m.id !== "orla-vault-librarian" || m.version !== "1.2.1") process.exit(1)'
+      - name: Package installable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/orla-release/orla-vault-librarian"
+          cp -R manifest.json main.js styles.css README.md TEST_RESULTS.txt package.json prepare-vendor.cjs build.cjs src tests worker vendor "$RUNNER_TEMP/orla-release/orla-vault-librarian/"
+          cd "$RUNNER_TEMP/orla-release"
+          zip -qr Orla_Vault_Librarian_v1.2.1.zip orla-vault-librarian
+          unzip -t Orla_Vault_Librarian_v1.2.1.zip
+          sha256sum Orla_Vault_Librarian_v1.2.1.zip
+      - name: Publish release without overwriting any existing release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/orla-release"
+          if gh release view v1.2.1 --repo orderoflightministry/orla-vault-librarian >/dev/null 2>&1; then
+            echo 'v1.2.1 already exists; refusing to overwrite.' >&2
+            exit 1
+          fi
+          HASH="$(sha256sum Orla_Vault_Librarian_v1.2.1.zip | cut -d ' ' -f1)"
+          printf '%s\n' 'Orla Vault Librarian v1.2.1 — desktop Obsidian and local Ollama.' '' 'New in v1.2.1: automatic local Corpus Canonum and numbered Liber discovery, human confirmation of the discovered sources, and explicit Ask setup guidance. No manual paths needed for discovered files. Existing source protections, role restrictions, review journals, and PDF/Office extraction remain.' '' 'Installation: download the ZIP, extract the entire orla-vault-librarian folder into your vault’s .obsidian/plugins/ directory, restart Obsidian and enable the community plugin. Follow the included README, confirm the correct governance profile, then select Locate Corpus Canonum or Find Canon sources and confirm the actual authoritative files. Preserve your local data.json when upgrading. Officers must use a separate human-maintained redacted vault; this is not automated personal-data detection or user authentication. Actual Canon documents and vault data are not distributed.' '' 'The release job has rebuilt the bundle, verified pinned vendor checksums, and passed the automated tests.' '' "ZIP SHA-256: \`$HASH\`" > release-notes.md
+          gh release create v1.2.1 Orla_Vault_Librarian_v1.2.1.zip --repo orderoflightministry/orla-vault-librarian --target 0c2606ca84a57b4df559609b7fac14a9d34e255b --title 'Orla Vault Librarian v1.2.1' --notes-file release-notes.md
+          gh release view v1.2.1 --repo orderoflightministry/orla-vault-librarian --json url,tagName,assets,isDraft
