@@ -1,181 +1,77 @@
 # ORLA — Vault Librarian & Archivist
 
-**Version 1.1.0 · Desktop Obsidian · Local Ollama · Manual installation**
+**Version 1.2.0 · Desktop Obsidian · Local Ollama · MANOR RØLLS governance**
 
-Orla McLocklan is a local vault research and records agent. It runs as a custom sidebar within Obsidian, not as a separate website or a cloud service. The package includes the ready-to-install bundle, stylesheet, plugin manifest, readable source, dependency-free build script, test fixtures, regression tests, and actual test output.
+Orla McLocklan helps officers and the owner research permitted vault content, find evidence, organize reference material and record proposed revisions for review. This distribution embeds the institutional master prompt — not the actual Corpus Canonum, private governance notes, personal records or user settings.
 
-## 1. Install (Windows / Linux / macOS desktop)
+## 1. Install or upgrade
 
-1. Install Ollama from https://ollama.com/download if it is not already installed. Start Ollama. In a terminal, check available models:
+1. Install Ollama from https://ollama.com/download and start it. In a terminal, run `ollama list`. Install a local tool-capable chat model if needed: `ollama pull qwen2.5:3b`; optionally install `ollama pull nomic-embed-text` for semantic search. Downloading models requires internet access, but inference with installed local models can operate offline.
+2. Extract the complete `orla-vault-librarian` directory from the install ZIP into the selected vault's `.obsidian/plugins/` directory. On upgrade, keep your local settings file (`data.json`) but replace distributed program files, including the complete `vendor/` and `worker/` directories. Don't copy owner settings, chat, backups, or vault files to officers. For custom Obsidian configuration directories use the actual plugin directory.
+3. Open desktop Obsidian Settings → Community plugins, enable **Orla — Vault Librarian**, and restart/reload. A manual community install requires enabling community plugins. No npm, Python or Git is needed to install the ZIP.
+4. In Orla settings, set the local Ollama endpoint (default `http://127.0.0.1:11434`) and installed model. Orla rejects non-loopback endpoints and known remote models. Independently disable Ollama cloud features per https://docs.ollama.com/faq (e.g. `OLLAMA_NO_CLOUD=1`, restart Ollama). Use local OS permissions and keep Ollama sessions private.
 
-   ```powershell
-   ollama list
-   ```
+## 2. Governance setup — required before model research
 
-2. Install the default chat model if needed. This is a small local model that advertises tool support. For richer reasoning on hardware with sufficient memory, `qwen2.5:7b` is an alternative; it is not required.
+A new installation, and an upgrade lacking a v1.2 governance profile, starts **Locked**. It cannot index or read sources, request embeddings, answer from the collection, or stage changes until an appropriate profile is confirmed.
 
-   ```powershell
-   ollama pull qwen2.5:3b
-   ```
-
-3. Optional: for semantic search, install an embedding model:
-
-   ```powershell
-   ollama pull nomic-embed-text
-   ```
-
-4. Extract the entire `orla-vault-librarian` folder from the distribution ZIP into the **vault's** `.obsidian/plugins/` directory. If `plugins` does not exist, create it. For vaults using a custom configuration folder, use that folder instead. The resulting layout must be:
-
-   ```text
-   YourVault/
-     .obsidian/
-       plugins/
-         orla-vault-librarian/
-           manifest.json
-           main.js
-           styles.css
-           README.md
-           ...
-   ```
-
-   The required runtime files are `manifest.json`, `main.js`, `styles.css`, `worker/extract.cjs`, and the complete `vendor/pdfjs/` and `vendor/sax/` directories supplied in the distribution. Extract the entire folder rather than replacing just three files. Preserve your existing `data.json` when upgrading. Do not put the ZIP itself in `plugins` or create a double-nested folder.
-
-5. In Obsidian desktop, open Settings → Community plugins. If restricted mode is enabled, disable it to allow local community plugins. Reload or restart Obsidian. Enable **Orla — Vault Librarian**. It is a manually installed plugin, not a listing in the Community Plugins directory.
-
-6. Go to Orla's settings. The default URL is `http://127.0.0.1:11434`. Enter the exact local model tag from `ollama list`, or use **Refresh models** to choose one. Set your scope and excluded paths **before** research and embedding. Use the library ribbon icon or command palette → `Orla — Vault Librarian: Open librarian`. Select **Test Ollama** to verify server connectivity.
-
-7. To require Ollama to operate without cloud features, enable local-only mode in Ollama itself. The official FAQ describes `OLLAMA_NO_CLOUD=1` and `disable_ollama_cloud` in the Ollama server configuration. On Windows, in a terminal, `setx OLLAMA_NO_CLOUD 1` makes the variable available to newly started processes; quit the existing Ollama tray application and start it again. If you are already running local models and have disabled cloud, no extra setup is necessary. The plugin rejects non-loopback endpoints and known cloud models; it cannot control the configuration of the separate Ollama process.
-
-   On Linux/macOS a foreground server can be launched with `OLLAMA_NO_CLOUD=1 ollama serve` after stopping an existing server. The model download itself requires network access once; an already installed local model can be used offline.
-
-## 2. Workspaces and commands
-
-| Workspace | What it does |
+| Profile | Authorized installation |
 |---|---|
-| **Ask** | Conversation; librarian, archivist and organizer modes; saved active-note or document context (configurable); retrieved source excerpts; clickable `[S#]` citations; stop the current request. |
-| **Catalog** | Local keyword search across Markdown, PDF and Office without needing a chat model; optional hybrid keyword/semantic retrieval; real collection audit; complete Markdown report staged for approval. |
-| **Review** | All pending proposals; reason, original SHA-256, full original/proposed content, move destinations and known backlink list; reject or explicitly approve each operation. |
-| **Records** | Links to actual backup/archival notes and journal generated by approved operations. No records are fabricated or created merely by asking a question. |
+| Locked | No vault retrieval or revision review. |
+| Owner | Owner's own local vault; permitted unredacted sources may be read locally. |
+| Officer | Separate human-maintained redacted officer vault only. No source vault, personal data or unredacted documents. |
 
-Command palette entries:
-- Open librarian
-- Run collection audit
-- Propose archival copy of active source
-- Review pending changes
+In Settings → Orla → Governance:
 
-Example requests:
-- “Find material about the Corpus Canonum and cite the underlying notes. Identify which notes disagree.”
-- “Locate my farm crop schedule and extract upcoming planting dependencies from the source notes.”
-- “Survey the library for missing metadata, broken links, and duplicate candidates.”
-- “Read my note at Records/Example.md and propose a new descriptive title and folder.”
-- “Propose an index note for this folder with a list of relevant source paths.”
-- “Propose an archival copy of Library/Example.md; preserve the original.”
-- “Propose to append a cross-reference to this note. Do not change the existing prose.”
+- Select the appropriate **Installation profile**, then **Confirm this vault**. Only the owner should choose Owner. The confirmation is bound to the current local vault location. Copying data/settings to a different location locks retrieval until a human confirms it. These are local declarations, not user authentication; someone with local administrative access can change the settings. Keep the owner and officer vaults on separately controlled storage. No per-file redaction manifest is required: an authorized human, not Orla, verifies and maintains the separate released officer corpus before access. Do not place personal data into chat, any officer note, filename, attachment or hidden metadata.
+- In **Corpus Canonum source files**, enter one exact vault-relative path per line, using the authoritative enacted text(s) actually stored in this vault. For example, `[your actual Canon file path].md` is a placeholder, not a recommended folder. Supported formats: Markdown, PDF text layer, modern DOCX/XLSX/PPTX. Do NOT designate a Wiki explanation as the enacted Corpus. Include each relevant enacted Canon source; if you have divided the Corpus by Liber, enter the actual paths for every applicable Liber. No Canon text is bundled with Orla.
+- **Check Canon sources** checks indexed availability. The chat agent refuses to answer when any designated source is missing, excluded, unreadable, over limit, empty, or extraction is explicitly partial. Set scope and exclusions so they include the designated sources. Use authoritative Markdown or human-verified accessible derivatives where extraction is incomplete; do not invent missing provisions. Catalog search and indexing of the confirmed vault can be used before Canon setup. This distinction supports configuration, not a workaround for governed answers.
+- Built-in master prompt is automatically inserted on every Librarian, Archivist, and Organizer request. It includes MANOR RØLLS routing (000–009, 100–900, Liber X/Court), the Corpus's authority, distinction between legal hierarchy and subject filing, provenance, citation, preservation, adopted-authority checks, owner/officer boundaries and restrictions on official acts. Use **View built-in institutional master prompt** to inspect it. **Supplementary local master prompt** holds optional human-written directions for this vault. It cannot change code-enforced roles or permissions.
+- Enter **Draft/reference review targets**, one exact existing Markdown path per line. Only the human designates permissible draft/reference source notes. Never designate an original or governing instrument. A designated Canon file cannot overlap a revision target. Leave empty for answer-only assistance. Enable **revision review journal** only when you want the agent to stage proposals for a human to record.
+- Scope and exclusions still apply on every read. Hidden paths, the operational Orla Records directory, invalid/traversal paths, and linked filesystem locations (including symlinks/junctions and hard-linked source files) are not model-readable. No local software can replace the human's obligation to keep the officer vault free of personal information. No automatic redaction or per-file access classification detector is claimed.
 
-These are examples, not assertions about the contents of your vault.
+## 3. Daily review journal
 
-## 3. Agentic processing
+Ask Orla to **propose** a revision to an explicitly designated draft/reference note. It may stage append or replace previews only; the tool never writes to the original. The Review tab shows exact existing and proposed wording and the SHA-256 source fingerprint. Select *Record revision…* and confirm if the proposed wording is appropriate to enter the review record. There is no automated adoption.
 
-Orla indexes saved Markdown plus supported PDF and Office files locally. Document extraction runs in a separate Node worker with input size, expanded XML, memory, text, unit and elapsed-time limits; it receives bytes from the scoped vault only, never a remote URL. It does not run macros, Office formulas, document scripts, or external relationships. It uses a bounded retrieval index based on token frequencies and title/path matching with inverse-document-frequency ranking, returning passages with authentic source locations: Markdown lines, PDF page numbers, Word extracted paragraph/part, Excel sheet and cell range, and PowerPoint slide or speaker notes. If enabled and built, it also retrieves by embedding similarity and combines the rankings. In each question the model receives a small set of retrieved passages and can call native Ollama tools to search, read a note range, browse paths, inspect backlinks, inspect collection statistics or **propose** a change. The tool results are fed back to the model for additional reasoning. The loop has configurable limits; at most three tool invocations are executed per round. Models without native tool support may answer from initial retrieval, but cannot execute agent tools in fallback mode.
+Orla creates:
 
-All source buttons use actual retrieved paths and line ranges rather than treating generated citations as trusted. Source IDs are local to each answer; an unrecognized ID is plain text. Source context is not a guarantee that every generated claim is supported; open the excerpt and original note to verify. Generated answers render as selectable plain text plus local citation buttons to avoid fetching external images or embedded HTML. Chat history is session-only. Index/embedding caches are held in memory and rebuilt after plugin reload; changed notes invalidate the index, and their old embeddings are removed on refresh. Rebuild semantic embeddings after significant changes.
-
-### Optional semantic search
-
-After installing the embedding model, choose it in settings, open Catalog, and click **Build semantic index**. Enable **semantic retrieval** before building (changing settings resets the caches). This may take time depending on CPU, memory and collection size. The candidate corpus is capped by the configured passage limit and selection follows sorted note paths. Keyword search still covers the separately capped lexical corpus. The catalog reports measured coverage; a partial index does not represent the whole vault.
-
-### Collection audit definitions
-
-- **Holdings:** Markdown count, non-Markdown attachment counts by extension, supported PDF/Office extraction coverage and issues in permitted scope.
-- **Metadata gaps:** Notes with an available metadata cache and no frontmatter or no detected tags.
-- **Orphan candidates:** Metadata-cached notes with neither incoming nor outgoing resolved links to other in-scope notes. A note linked only by an excluded note may appear orphaned.
-- **Unresolved links:** Entries in Obsidian's unresolved-link metadata for in-scope notes; can be proposed or intentional future notes.
-- **Duplicate groups:** Nonempty indexed Markdown texts matching after CRLF/LF and outer whitespace normalization, SHA-256 grouped. Not fuzzy or semantic duplicate detection.
-- **Stale:** File modification time older than the configured threshold. This does not establish record date or relevance.
-- **Coverage:** Eligible, indexed, skipped for size/cap, and failed reads; missing Obsidian cache is reported separately. The first 100 items per section appear in the sidebar. Stage the complete report to save all entries (subject to write size limit).
-
-### Document ingestion in v1.1
-
-| Format | Extracted text and citation location |
-|---|---|
-| PDF | Existing text layer, original page number. Blank/no-text pages are flagged; no OCR is attempted. |
-| Word (.docx) | Body paragraphs including table-cell paragraphs; linked header/footer, comments and footnote/endnote text; extracted part and paragraph number (not rendered page). |
-| Excel (.xlsx) | Named worksheet, row/cell references, inline/shared strings, numeric/boolean values and formula expressions with cached value if present. Formulas are not calculated; date serials and formatting remain raw when applicable. |
-| PowerPoint (.pptx) | Slide order, extracted text and table paragraphs, linked speaker notes; slide number. |
-
-Document units are numbered from 1 among nonempty extracted sections, and distinct original locators are retained. `read_document` can retrieve a unit returned by search. PDF citations attempt to jump to the original page in Obsidian; Office citations open a local extracted-source preview with an original-file link. Obsidian or the OS determines how unsupported files open. Keep scope/exclusions configured before searching; Office files must be visible to the Obsidian Vault API. If a PDF is scanned, password protected, malformed or not readable, it is not represented as successfully indexed. Partial extraction is explicit (partial can overlap indexed/no-text counts). The shared raw-text budget is consumed by Markdown first, then documents. Only already saved files are read, not unsaved Office buffers. Word paragraph positions are extraction landmarks, not editorial markup or exact page layout.
-
-## 4. Record custody and change policy
-
-Supported proposals: create a new Markdown note, append content, replace one exact occurrence, move/rename a note, and create an archival copy of a Markdown note or supported PDF/Office document. For binary archives, the original bytes are SHA-256 verified before and after copying. Binary content is otherwise read-only. The model cannot access shell commands, execute code, navigate the internet, write arbitrary files, delete notes or bypass the review UI. Scope, exclusion, path, collision, and read/write size validation occur in code, not only in the prompt. Proposals do not alter the vault. A separate click and confirmation approve one operation.
-
-- Existing content is SHA-256 fingerprinted at proposal time. A changed source causes approval to fail rather than silently overwriting newer work. Open editors must be closed before text modifications. Background text edits use Obsidian's atomic Vault.process method with a second fingerprint check.
-- Existing notes are copied to `Orla Records/Backups/<operation-id>/...` before edit or rename. The backup is re-read and hash-verified. Unique filename suffixes reduce wiki-link name collisions. Archival copies are stored under `Orla Records/Archives/<operation-id>/...`; originals stay in place. For archive, create and text-edit operations the result is also re-read and hash-verified. Binary archive copies retain their original file extension and exact bytes.
-- `Orla Records/Journal.md` records UTC timestamp, operation UUID, intended/actual target, backup path, original and proposed content hashes, actual completed hash, reason, and status. The journal records INTENT before work and COMPLETED after verifying the resulting file. FAILED or CHECK_REQUIRED records identify interrupted or uncertain operations. This is a local operational journal, not a tamper-proof notarized records system.
-- Moves use Obsidian FileManager.renameFile, which honors its automatic link update behavior. Known backlinks from excluded notes prevent moving. Check the preview's incoming in-scope links; the journal captures the original moved note and actual resulting content hash, not every backlink edit. Keep an independent vault backup before bulk restructuring (there is no batch-apply or one-click undo).
-- For manual restoration, locate the original backup using the journal; compare the current destination with the original hash and copy the backup's original content into the intended note after reviewing any later edits. For a move, use Obsidian's rename/move interface to reverse the path and check backlinks. Do not remove or overwrite later changes without review.
-- If the operation is marked CHECK_REQUIRED or the success journal could not be written, inspect the vault and journal before doing anything again. The plugin does not claim uncertain actions succeeded.
-- System record files are excluded from the agent's accessible retrieval scope, regardless of settings. They remain visible in the Records tab and Obsidian file explorer. Keep the journal and archive folders under independent backups.
-
-## 5. Settings and defaults
-
-| Setting | Default |
-|---|---|
-| Ollama host | http://127.0.0.1:11434 |
-| Chat model | qwen2.5:3b |
-| Embedding model | nomic-embed-text |
-| Scope | Entire permitted vault |
-| Excluded paths | Private, .obsidian, .trash (plus all hidden paths and Orla Records) |
-| Active note/document context | On |
-| PDF/Office ingestion | On |
-| Document file cap | 300 |
-| Binary size per document | 25 MiB |
-| Extracted text per document | 512 KiB |
-| Units per document | 2,000 |
-| Document worker timeout | 90 seconds |
-| Change proposals | On (approval always required) |
-| Semantic retrieval | Off |
-| Note count cap | 5,000 |
-| Text cap per file | 256 KiB |
-| Raw text index budget | 48 MiB (actual RAM use can exceed this) |
-| Semantic passage cap | 1,200 |
-| Context tokens | 8,192 |
-| Tool rounds | 6 |
-| Request timeout | 180 seconds |
-| Stale age | 365 days |
-
-Settings are stored in the plugin's standard Obsidian `data.json`. Changing settings clears session conversation, pending proposals and index/embedding cache. Pending proposals are session-only; do not close/reload or change settings until review is finished. Hidden path components, traversal, Windows-reserved paths and known cloud model names are rejected. The plugin is desktop-only, because it uses Node's local HTTP and SHA-256 implementations. It contains no telemetry, cloud SDKs or API keys. Use the official Ollama offline configuration and review its settings independently. PDF text layers and modern Office Open XML formats (`.docx`, `.xlsx`, `.pptx`) are ingested. Legacy `.doc`, `.xls`, `.ppt`, scanned-PDF OCR, encrypted/password-protected documents, charts and embedded images, audio and unsupported extensions are not ingested and are reported or inventoried. PDFs require a contemporary desktop Obsidian/Electron Node runtime compatible with PDF.js 5.6 (Node 20.19+ or 22.13+ recommended). No external accounts or vault contents were used in the development tests.
-
-## 6. Rebuild, test and troubleshoot
-
-The install ZIP contains verified vendor libraries and `main.js`; no npm or Python is required for installation. Git source clones intentionally omit the bulky vendored runtime (except notices and SHA-256 manifest). With Node 22.13+ or 24, reconstruct the exact vendored dependencies once using `npm install --ignore-scripts --omit=optional` followed by `node prepare-vendor.cjs`. The script checks every vendored file against the stored hash. It never requests network access by itself. The install ZIP contains those files already.
-
-```sh
-node prepare-vendor.cjs
-node build.cjs
-node --test tests/*.test.cjs
-node --check main.js
+```text
+Orla Records/
+  Daily/
+    YYYY-MM-DD.md
+  Proposals/
+    YYYY-MM-DD/
+      <unique proposal ID>.md
 ```
 
-`TEST_RESULTS.txt` is the actual regression test output against synthetic notes, real generated PDF/Word/Excel/PowerPoint fixtures, security cases, and a loopback HTTP mock server. The development environment did not have a live Ollama model or Obsidian desktop, so live inference quality, actual UI rendering, plugin enablement and real link rewrites still require validation in your installation. Begin with a disposable test vault, run an audit, ask a question, inspect its source link, stage an archival copy, and confirm the journal/record. Then point it at your main vault. Model quality and speed depend on the selected model and hardware.
+The daily journal (local calendar date on the installation) is created on the first recorded proposal that day; later reviews append to it. Every entry links to the proposed revision and the unchanged source by full vault-relative wikilinks and includes the source fingerprint. Each separate revision contains the complete proposed text as a literal copyable block, explicitly DRAFT FOR HUMAN REVIEW / PROPOSED — NOT ADOPTED. Model-generated text stays inert as literal text rather than executable/rendered Markdown. It is never an official instrument, enacted correction, archival copy, or approved version. A human must evaluate whether to act on it outside Orla. Journals and proposals are visible in Orla's Journal tab and excluded from indexing, embeddings, search and model tools. Prior v1.1 archives and backups are left untouched and not exposed in this tab. If the source changes, Orla rejects a stale review; if it changes independently during recording or a journal fails, inspect the separate revision and journal before retrying. A conflicting pre-existing journal is not overwritten.
 
-- **Connection refused:** Start Ollama and check `ollama list`. Use default host or your custom **local** port.
-- **Model not installed:** Pull the exact tag, or choose a listed model in settings.
-- **Model does not support tools:** The agent uses retrieved-context-only fallback; choose a tool-capable model for proposals and multi-step tools.
-- **Slow answers / RAM:** Lower context, use a smaller model, lower tool rounds or pause semantic indexing. Ollama may run slowly without a GPU.
-- **Plugin unavailable:** Verify folder name, runtime files, worker and vendor directories, enable community plugins, reload desktop Obsidian, confirm version 1.5.0 or later.
-- **Incomplete results:** Check scope, excluded paths and index coverage; raise caps only as hardware permits. Larger Markdown notes and documents are capped. Enable document ingestion and check Document extraction issues. If Office files are not visible to Obsidian, enable its Files & Links option to detect all file extensions and reload the vault.
+**No operation in v1.2 can modify existing source notes**, even when a draft is designated. Moves, arbitrary note creation, deletion, and archive copies from v1.1 are intentionally unavailable under governance. A human can create or update appropriate reference drafts outside Orla subject to governing authority; Orla does not perform that act. Never use plugin-generated proposals as official records without the competent human process.
 
-## Implementation references
+## 4. Research, citation and catalog
 
-- Obsidian Vault API: https://docs.obsidian.md/Plugins/Vault
-- Obsidian plugin guidelines: https://docs.obsidian.md/plugins/releasing/guidelines
-- Ollama tool calling: https://docs.ollama.com/capabilities/tool-calling
-- Ollama embedding endpoint: https://docs.ollama.com/capabilities/embeddings
-- Ollama local-only configuration: https://docs.ollama.com/faq
-- Model: https://ollama.com/library/qwen2.5:3b
+- Open the sidebar with the library ribbon or command palette → *Orla — Vault Librarian: Open librarian*.
+- **Ask:** Librarian answers with sources, Archivist assists with preservation and record context, Organizer proposes reviewable reference structure. Mode changes presentation, not powers. Relevant excerpts from designated Canon sources are retrieved first and explicitly marked as designated Canon evidence; ordinary notes are separately labeled. Orla is instructed not to invent laws, authorities or record facts, and to state evidence gaps. Source labels attest human designation only, not legal authenticity.
+- **Catalog:** keyword/optional semantic retrieval; coverage and extraction issues; folders, duplicates and other approved inventory context. Officers' catalog does not expose potentially stale Obsidian metadata-cache links/tags; those sections are withheld. Search results are restricted to verified local file paths in the confirmed scope. Semantic index is in memory and explicitly built by the human.
+- **Review:** stages no disk writes until human confirmation. **Journal:** lists recorded review proposals and daily journal notes.
+- Citation location: Markdown lines, PDF page, DOCX paragraph/part, XLSX sheet/cells and PPTX slide or notes. Click source to inspect its permitted file; PDF may open at its start, so use the displayed page locator. Citation IDs only represent retrieved evidence. Verify each source and the exact canon before relying on model conclusions.
+- Every refresh verifies local source bytes and avoids reusing stale cached text/extraction for different bytes. Source hashes and the designated Canon inputs are checked across agent rounds. Changes to settings clear session history, pending proposals, index and embeddings. File-change events cancel current work and clear stale on-screen data and pending proposals. Officer model requests do not include earlier chat history. The local agent has no internet, shell, arbitrary external file, or direct settings-editing tools.
+
+## 5. Technical limitations and acceptance
+
+The use of an AI system prompt and selected excerpts does not mathematically guarantee correct interpretation of law or compliance by the model. Orla prioritizes actual designated Canon sources, requires their availability, and instructions require exact citations; a human must verify contested or consequential claims. Files may contain incomplete text or contextual information that is not captured by extraction. Scanned/image-only PDF, legacy DOC/XLS/PPT, encrypted/unsupported documents, embedded images and OCR are unsupported. DOCX paragraphs and extracted units are not page numbers. Catalog counts have configured size/file/text caps, and extraction limits are reported.
+
+Officer isolation depends on separate, properly maintained redacted storage. The plugin cannot infer the identity of the local operator, detect every personal datum, protect against a malicious local administrator changing settings, or prevent other Obsidian plugins/OS applications from reading files. Never put unredacted files in an officer vault even temporarily. No model permission toggle can securely transform a mixed vault into a redacted vault. Use trusted local software and OS access controls.
+
+Regression tests use synthetic vault fixtures, mock Ollama HTTP/tool responses, and actual generated PDF/Office files. See `TEST_RESULTS.txt` for the measured run. They do not constitute a live Obsidian desktop/Ollama session or verification of your actual Corpus Canonum. Start with a disposable test vault, confirm each role, designate fictional Canon and draft files, verify source retrieval, record two draft proposals, confirm the source bytes did not change, and inspect the same day's journal. Test an excluded source, a missing Canon, an attempted Canon edit and a profile reset. Only after the human validates results install on the approved real vault.
+
+## 6. Build from source (developers)
+
+Install exact dev dependencies: `npm install --ignore-scripts --omit=optional`; `node prepare-vendor.cjs` checks SHA-256 of bundled PDF.js and SAX dependencies. Then `node build.cjs`, `node --test tests/*.test.cjs`, and `node --check main.js`. The install ZIP includes the pinned vendor dependencies and bundle; npm is not required for installation. Use a contemporary Node desktop runtime suitable for PDF.js. Source clones intentionally omit vendor runtime libraries; reproduce them using the pinned package versions and checksum manifest.
 
 ## Version history
 
-- **v1.1.0** — Local PDF/OOXML ingestion with document-specific citations, extraction statistics, binary archive preservation, and pinned vendor checksums. All prior Markdown and review operations retained.
-- **v1.0.0** — Original Obsidian/Ollama assistant and catalog.
+- **1.2.0:** Built-in institutional master prompt, owner/officer/locked profiles, human-confirmed separate vault boundary, designated Corpus retrieval, source preservation enforced in code, draft revision notes and daily linked review journal.
+- **1.1.0:** Local PDF/DOCX/XLSX/PPTX ingestion and binary archival support.
+- **1.0.0:** Local Ollama research, catalog, proposals and approval workflow.
