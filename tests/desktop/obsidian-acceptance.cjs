@@ -48,6 +48,7 @@ server=http.createServer(async(req,res)=>{
  }catch(e){reply(res,{error:e.message},500);}
 });
 const waitFor=async(fn,label,ms=30000)=>{const until=Date.now()+ms;while(Date.now()<until){if(await fn())return;await new Promise(r=>setTimeout(r,100));}throw Error('Timeout: '+label);};
+const readSettings=()=>{try{return JSON.parse(fs.readFileSync(path.join(plug,'data.json'),'utf8'));}catch(e){if(e instanceof SyntaxError||e.code==='ENOENT')return {};throw e;}};
 const check=async(name,fn)=>{try{await fn();report.push({name,status:'PASS'});console.log('PASS '+name);}catch(e){report.push({name,status:'FAIL',detail:e.message});console.error('FAIL '+name+': '+e.message);throw e;}};
 const btn=(scope,name)=>scope.getByRole('button',{name,exact:true});
 const click=(scope,name)=>btn(scope,name).click({timeout:15000});
@@ -99,7 +100,7 @@ async function main(){
  let setting;
  await check('Settings gear, locked boundary notice, profile selection and human confirmation',async()=>{
   setting=await openSettings();await click(panel,'Ask');await click(panel,'Set up governance');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});setting=window.locator('.orla-root .orla-content');await click(setting,'Confirm this vault');
-  await row(setting,'Installation profile').getByRole('combobox').selectOption('owner');await waitFor(()=>JSON.parse(fs.readFileSync(path.join(plug,'data.json'))).governanceProfile==='owner','owner installation profile persisted');await click(setting,'Confirm this vault');
+  await row(setting,'Installation profile').getByRole('combobox').selectOption('owner');await waitFor(()=>readSettings().governanceProfile==='owner','owner installation profile persisted');await click(setting,'Confirm this vault');
   const m=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Confirm local governance profile'}).last();await click(m,'Confirm');
  });
  const modal=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Locate Corpus Canonum'}).last(),field=modal.getByRole('textbox',{name:'Search permitted Canon files'}),confirm=btn(modal,'Confirm selected Canon sources');
@@ -109,14 +110,14 @@ async function main(){
   for(const name of libers){await field.fill('');await field.pressSequentially('Liber '+name,{delay:30});assert.equal(await field.inputValue(),'Liber '+name);await click(modal,'Search');await waitFor(async()=>await confirm.isEnabled(),'Canon search '+name);await modal.getByText('Corpus Canonum/Liber '+name+'.md',{exact:true}).waitFor();}
   const cb=modal.locator('.orla-canon-row').filter({hasText:'Corpus Canonum/Liber Nonus.md'}).locator('input');await cb.uncheck();await cb.check();
   await click(modal,'Clear');assert.equal(await field.inputValue(),'');await waitFor(async()=>await confirm.isEnabled(),'clear search');
-  await confirm.click();await modal.waitFor({state:'hidden'});assert.ok(fs.readFileSync(path.join(plug,'data.json'),'utf8').includes('Liber Nonus.md'));
+  await confirm.click();await modal.waitFor({state:'hidden'});await waitFor(()=>JSON.stringify(readSettings()).includes('Liber Nonus.md'),'confirmed Canon files persisted');
  });
  await check('Canon discovery cancel, status check, model discovery and use buttons',async()=>{
-  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Find Canon sources');await click(window.locator('.orla-dialog').filter({has:modal}).last(),'Close');await click(setting,'Check Canon sources');await contents(window.locator('body'),'All designated Canon sources available.');
+  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Find Canon sources');await click(window.locator('dialog.orla-dialog[open]').last(),'Close');await click(setting,'Check Canon sources');await contents(window.locator('body'),'All designated Canon sources available.');
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-chat'}).getByRole('button',{name:'Use for chat'}).click();
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-embed'}).getByRole('button',{name:'Use for embeddings'}).click();
   const targets=row(setting,'Draft/reference review targets').locator('textarea');await targets.fill('Library/Draft.md');await targets.press('Tab');const toggle=row(setting,'Enable revision review journal').locator('.checkbox-container');await toggle.click();
-  await waitFor(()=>JSON.parse(fs.readFileSync(path.join(plug,'data.json'))).allowProposals===true,'review journal toggle');
+  await waitFor(()=>readSettings().allowProposals===true,'review journal toggle');
   await click(panel,'Ask');
  });
  await check('Ask model test, role, all prompts, Send, citation, source link, New chat and Enter',async()=>{
