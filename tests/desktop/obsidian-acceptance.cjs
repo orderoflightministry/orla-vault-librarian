@@ -113,7 +113,7 @@ async function main(){
   await confirm.click();await modal.waitFor({state:'hidden'});await waitFor(()=>JSON.stringify(readSettings()).includes('Liber Nonus.md'),'confirmed Canon files persisted');
  });
  await check('Canon discovery cancel, status check, model discovery and use buttons',async()=>{
-  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Find Canon sources');await click(window.locator('dialog.orla-dialog[open]').last(),'Close');await click(setting,'Check Canon sources');await contents(window.locator('body'),'All designated Canon sources available.');
+  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Find Canon sources');await click(window.locator('dialog.orla-dialog[open]').last(),'Close');await click(setting,'Check Canon sources');await contents(setting.getByLabel('Canon verification status'),'All designated Canon sources available.');
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-chat'}).getByRole('button',{name:'Use for chat'}).click();
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-embed'}).getByRole('button',{name:'Use for embeddings'}).click();
   const targets=row(setting,'Draft/reference review targets').locator('textarea');await targets.fill('Library/Draft.md');await targets.press('Tab');const toggle=row(setting,'Enable revision review journal').locator('.checkbox-container');await toggle.click();
