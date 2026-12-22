@@ -61,7 +61,7 @@ async function openSettings(){
  console.log('Captured settings click events:',JSON.stringify(await window.evaluate(()=>globalThis.orlaTestEvents)));
  console.log('Immediate notices:',JSON.stringify(await window.locator('.notice').allTextContents()));
  await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});
- return window.locator('.modal-container').filter({has:window.getByRole('heading',{name:'Orla · Local AI settings'})}).last();
+ return window.locator('.orla-root .orla-content');
 }
 async function closeDialog(){await window.keyboard.press('Escape');}
 async function main(){
@@ -98,7 +98,7 @@ async function main(){
  await check('Real sidebar tab buttons and prompt shortcut respond before setup',async()=>{await click(panel,'Catalog');await contents(panel,'Collection catalog');await click(panel,'Review');await contents(panel,'Review proposed changes');await click(panel,'Journal');await contents(panel,'Daily review journal');await click(panel,'Diagnostics');await contents(panel,'Diagnostics');await click(panel,'Ask');const q=panel.getByRole('textbox',{name:'Question for Orla'});await click(panel,'Find notes related to my current project.');assert.equal(await q.inputValue(),'Find notes related to my current project.');await click(panel,'New chat');assert.equal(await q.inputValue(),'');});
  let setting;
  await check('Settings gear, locked boundary notice, profile selection and human confirmation',async()=>{
-  setting=await openSettings();await closeDialog();await click(panel,'Set up governance');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});setting=window.locator('.modal-container').filter({has:window.getByRole('heading',{name:'Orla · Local AI settings'})}).last();await click(setting,'Confirm this vault');
+  setting=await openSettings();await click(panel,'Ask');await click(panel,'Set up governance');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});setting=window.locator('.orla-root .orla-content');await click(setting,'Confirm this vault');
   await row(setting,'Installation profile').locator('select').selectOption('owner');await click(setting,'Confirm this vault');
   const m=window.locator('.modal-content').filter({hasText:'Confirm local governance profile'}).last();await click(m,'Confirm');
  });
@@ -117,7 +117,7 @@ async function main(){
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-embed'}).getByRole('button',{name:'Use for embeddings'}).click();
   const targets=row(setting,'Draft/reference review targets').locator('textarea');await targets.fill('Library/Draft.md');await targets.press('Tab');const toggle=row(setting,'Enable revision review journal').locator('.checkbox-container');await toggle.click();
   await waitFor(()=>JSON.parse(fs.readFileSync(path.join(plug,'data.json'))).allowProposals===true,'review journal toggle');
-  await closeDialog();
+  await click(panel,'Ask');
  });
  await check('Ask model test, role, all prompts, Send, citation, source link, New chat and Enter',async()=>{
   await click(panel,'Test Ollama');await btn(panel,'Connected').waitFor();
@@ -149,7 +149,7 @@ async function main(){
  await check('Diagnostics tab, software checks, Copy report, Save report, full fixture-backend diagnostic',async()=>{
   await click(panel,'Diagnostics');await click(panel,'Software checks only');const reportEl=panel.getByLabel('Complete diagnostic report');await contents(reportEl,'State: COMPLETED');assert.match(await reportEl.textContent(),/FAIL 0/);await click(panel,'Copy report');await contents(window.locator('body'),'Diagnostic report copied');await click(panel,'Save report in vault');await waitFor(()=>fs.existsSync(path.join(vault,'Orla Records','Diagnostics'))&&fs.readdirSync(path.join(vault,'Orla Records','Diagnostics')).length===1,'explicit report save');await click(panel,'Run full diagnostic');await contents(reportEl,'State: COMPLETED');assert.match(await reportEl.textContent(),/Live checks: Enabled/);
  });
- await check('Settings reset locks access',async()=>{setting=await openSettings();await click(setting,'Reset');await closeDialog();await click(panel,'Ask');assert.equal(await btn(panel,'Send').isDisabled(),true);});
+ await check('Settings reset locks access',async()=>{setting=await openSettings();await click(setting,'Reset');await click(panel,'Ask');assert.equal(await btn(panel,'Send').isDisabled(),true);});
  assert.equal(errors.length,0,errors.join('\n'));assert.equal(fs.readFileSync(path.join(vault,'Library/Draft.md'),'utf8'),original);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{

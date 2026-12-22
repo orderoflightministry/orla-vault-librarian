@@ -56,7 +56,7 @@ test('background vault writes cannot replace tabs or composer; rename out of sco
 test('Ask controls, suggestions, model test, citation, role, new chat, stop and error feedback',async t=>{
  const {p,v,root,notices,opened,modals}=await setup(t);let calls=[];
  p.agent.run=async options=>{calls.push(options);return {answer:'Fictional answer [S1]',sources:[{id:'S1',path:'Library/Act.md',start:1,end:2,text:'The charter'}],proposed:[]};};
- await byAttr(root,'aria-label','Settings').click();assert.ok(descendants(modals.at(-1).contentEl).some(e=>e.textContent==='Orla · Local AI settings'));
+ await byAttr(root,'aria-label','Settings').click();assert.ok(descendants(root).some(e=>e.textContent==='Orla · Local AI settings'));await click(root,'Ask');
  await click(root,'Test Ollama');assert.ok(contains(root,'Connected'));
  for(const prompt of ['Find notes related to my current project.','Audit the vault for missing metadata and unresolved links.','Identify duplicate notes and recommend archival actions.','Propose an organization plan for the current folder.']){await click(root,prompt);assert.equal(byAttr(root,'aria-label','Question for Orla').value,prompt);}
  const role=descendants(root).find(e=>e.tag==='select');role.value='archivist';await role.fire('change');
@@ -88,7 +88,7 @@ test('settings and Canon controls exercise confirm, search, reset and model sele
  const {f,p,v,root,modals,settingsTab,notices,writes}=await setup(t,{governanceProfile:'locked',governanceConfirmed:false,scope:'',canonPaths:''});
  const names=['Primus','Secundus','Tertius','Quartus','Quintus','Sextus','Septimus','Octavus','Nonus'];for(const name of names)f.make('Corpus Canonum/Liber '+name+'.md','Fictional Canon '+name+'.');
  for(let i=0;i<110;i++)f.make('Corpus Canonum/Liber Primus Reference '+i+'.md','Fictional reference.');
- assert.equal(find(root,'button','Send').disabled,true);await click(root,'Set up governance');
+ assert.equal(find(root,'button','Send').disabled,true);await click(root,'Set up governance');assert.ok(descendants(root).some(e=>e.textContent==='Orla · Local AI settings'));await click(root,'Ask');
  const settingsRoot=settingsTab.containerEl;settingsTab.display();
  await click(settingsRoot,'Confirm this vault');assert.ok(notices.includes('Select the appropriate installation profile first.'));
  let profile=descendants(settingsRoot).find(x=>x.tag==='select');profile.value='owner';await profile.fire('change');
