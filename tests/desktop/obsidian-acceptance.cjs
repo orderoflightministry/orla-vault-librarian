@@ -86,6 +86,7 @@ async function main(){
  await check('Ribbon button opens Orla and locked Send is disabled',async()=>{
   await window.locator('[aria-label="Open Orla"]').first().click({timeout:15000});await panel.waitFor({timeout:15000});assert.equal(await btn(panel,'Send').isDisabled(),true);
  });
+ await check('Real sidebar tab buttons and prompt shortcut respond before setup',async()=>{await click(panel,'Catalog');await contents(panel,'Collection catalog');await click(panel,'Review');await contents(panel,'Review proposed changes');await click(panel,'Journal');await contents(panel,'Daily review journal');await click(panel,'Diagnostics');await contents(panel,'Diagnostics');await click(panel,'Ask');const q=panel.getByRole('textbox',{name:'Question for Orla'});await click(panel,'Find notes related to my current project.');assert.equal(await q.inputValue(),'Find notes related to my current project.');await click(panel,'New chat');assert.equal(await q.inputValue(),'');});
  let setting;
  await check('Settings gear, locked boundary notice, profile selection and human confirmation',async()=>{
   setting=await openSettings();await click(setting,'Confirm this vault');

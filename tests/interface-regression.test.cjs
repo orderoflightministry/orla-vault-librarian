@@ -54,9 +54,9 @@ test('background vault writes cannot replace tabs or composer; rename out of sco
  await click(root,'Search');assert.ok(contains(root,'Library/Plan.md'));const resultSearch=byAttr(root,'aria-label','Search vault sources');events.modify(f.files.get('Library/Plan.md'));assert.equal(contains(root,'Library/Plan.md'),false);assert.equal(byAttr(root,'aria-label','Search vault sources'),resultSearch);
 });
 test('Ask controls, suggestions, model test, citation, role, new chat, stop and error feedback',async t=>{
- const {p,v,root,notices,opened,settingsOpened}=await setup(t);let calls=[];
+ const {p,v,root,notices,opened,modals}=await setup(t);let calls=[];
  p.agent.run=async options=>{calls.push(options);return {answer:'Fictional answer [S1]',sources:[{id:'S1',path:'Library/Act.md',start:1,end:2,text:'The charter'}],proposed:[]};};
- await byAttr(root,'aria-label','Settings').click();assert.deepEqual(settingsOpened,['open','orla-vault-librarian']);
+ await byAttr(root,'aria-label','Settings').click();assert.ok(descendants(modals.at(-1).contentEl).some(e=>e.textContent==='Orla · Local AI settings'));
  await click(root,'Test Ollama');assert.ok(contains(root,'Connected'));
  for(const prompt of ['Find notes related to my current project.','Audit the vault for missing metadata and unresolved links.','Identify duplicate notes and recommend archival actions.','Propose an organization plan for the current folder.']){await click(root,prompt);assert.equal(byAttr(root,'aria-label','Question for Orla').value,prompt);}
  const role=descendants(root).find(e=>e.tag==='select');role.value='archivist';await role.fire('change');

@@ -61,3 +61,5 @@
 .orla-canon-row div {min-width:0;}
 
 .orla-diagnostic-report {max-height:none;user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+.orla-preferences { max-height:72vh; overflow:auto; padding:4px 10px; }
