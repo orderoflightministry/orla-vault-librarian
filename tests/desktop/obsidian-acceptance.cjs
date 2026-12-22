@@ -53,7 +53,16 @@ const btn=(scope,name)=>scope.getByRole('button',{name,exact:true});
 const click=(scope,name)=>btn(scope,name).click({timeout:15000});
 const contents=async(locator,text)=>waitFor(async()=>await locator.count()&&((await locator.textContent())||'').includes(text),text,60000);
 const row=(scope,name)=>scope.locator('.setting-item').filter({has:window.getByText(name,{exact:true})});
-async function openSettings(){await click(window.locator('.orla-root'),'Settings');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});return window.locator('.modal-container').filter({has:window.getByRole('heading',{name:'Orla · Local AI settings'})}).last();}
+async function openSettings(){
+ const panel=window.locator('.orla-root'),control=btn(panel,'Settings');
+ await window.evaluate(()=>{globalThis.orlaTestEvents=[];const root=document.querySelector('.orla-root');for(const type of ['pointerdown','mousedown','pointerup','mouseup','click'])root.addEventListener(type,e=>globalThis.orlaTestEvents.push({type,tag:e.target.tagName,text:e.target.textContent?.trim().slice(0,60)}),true);});
+ console.log('Settings element:',JSON.stringify(await control.evaluate(el=>({outer:el.outerHTML,region:getComputedStyle(el).webkitAppRegion,rect:el.getBoundingClientRect().toJSON()}))));
+ await control.click();await new Promise(r=>setTimeout(r,400));
+ console.log('Captured settings click events:',JSON.stringify(await window.evaluate(()=>globalThis.orlaTestEvents)));
+ console.log('Immediate notices:',JSON.stringify(await window.locator('.notice').allTextContents()));
+ await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});
+ return window.locator('.modal-container').filter({has:window.getByRole('heading',{name:'Orla · Local AI settings'})}).last();
+}
 async function closeDialog(){await window.keyboard.press('Escape');}
 async function main(){
  await new Promise((r,j)=>server.listen(0,'127.0.0.1',r).once('error',j));const host='http://127.0.0.1:'+server.address().port;

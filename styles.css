@@ -64,3 +64,5 @@
 .orla-diagnostic-report {max-height:none;user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;}
 
 .orla-preferences { max-height:72vh; overflow:auto; padding:4px 10px; }
+
+.orla-root, .orla-root button, .orla-root input, .orla-root textarea, .orla-root select, .orla-preferences, .orla-canon-modal {-webkit-app-region:no-drag;}
