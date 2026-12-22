@@ -99,7 +99,7 @@ async function main(){
  let setting;
  await check('Settings gear, locked boundary notice, profile selection and human confirmation',async()=>{
   setting=await openSettings();await click(panel,'Ask');await click(panel,'Set up governance');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});setting=window.locator('.orla-root .orla-content');await click(setting,'Confirm this vault');
-  await row(setting,'Installation profile').locator('select').selectOption('owner');await click(setting,'Confirm this vault');
+  await row(setting,'Installation profile').getByRole('combobox').selectOption('owner');await click(setting,'Confirm this vault');
   const m=window.locator('.modal-content').filter({hasText:'Confirm local governance profile'}).last();await click(m,'Confirm');
  });
  const modal=window.locator('.modal-content').filter({hasText:'Locate Corpus Canonum'}).last(),field=modal.getByRole('textbox',{name:'Search permitted Canon files'}),confirm=btn(modal,'Confirm selected Canon sources');
