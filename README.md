@@ -1,6 +1,6 @@
 # ORLA — Vault Librarian & Archivist
 
-**Version 1.2.1 · Desktop Obsidian · Local Ollama · MANOR RØLLS governance**
+**Version 1.3.0 · Desktop Obsidian · Local Ollama · MANOR RØLLS governance**
 
 Orla McLocklan helps officers and the owner research permitted vault content, find evidence, organize reference material and record proposed revisions for review. This distribution embeds the institutional master prompt — not the actual Corpus Canonum, private governance notes, personal records or user settings.
 
@@ -70,7 +70,19 @@ Regression tests use synthetic vault fixtures, mock Ollama HTTP/tool responses, 
 
 Install exact dev dependencies: `npm install --ignore-scripts --omit=optional`; `node prepare-vendor.cjs` checks SHA-256 of bundled PDF.js and SAX dependencies. Then `node build.cjs`, `node --test tests/*.test.cjs`, and `node --check main.js`. The install ZIP includes the pinned vendor dependencies and bundle; npm is not required for installation. Use a contemporary Node desktop runtime suitable for PDF.js. Source clones intentionally omit vendor runtime libraries; reproduce them using the pinned package versions and checksum manifest.
 
+## 7. Installation diagnostics
+
+Open Orla → **Diagnostics**, or use the command palette → **Open installation diagnostics**. Select **Run full diagnostic** (or **Software checks only** to skip live model questions). Orla shows progress, allows cancellation, and generates a report in the sidebar, not a permanent note by default.
+
+The measured checks verify the local governance profile, Ollama endpoint and model, Canon discovery and availability, known-text retrieval and source fingerprint, actual document coverage, protected edit guards, real PDF/Word/Excel/PowerPoint extraction of shipped fictional fixtures, and a temporary isolated synthetic vault exercising retrieval, duplicates, officer scope, no-write staging, separate proposal notes and a same-day linked journal. The synthetic vault is outside your vault and removed after testing. No source records in the operator's vault are altered. Live questions examine the Corpus, Orla's authority, preservation/publication, organization and a prohibited rewrite request. Their agent is read-only and limited to two tool rounds; answers and recognized citations are recorded for human review, not automatically certified as accurate.
+
+The report distinguishes PASS (measured check), FAIL (check failed or invalid answer citation), WARN (coverage or missing required citation), SKIP (prerequisite absent or not requested), and REVIEW (observed model answer needs human evaluation). A run can be stopped; completed checks remain available unless a vault/settings change invalidates the report. The live tests can take several minutes depending on model and vault size. An unavailable model or Canon does not prevent independent synthetic checks.
+
+**Copy report** copies text locally. **Save report in vault** explicitly creates a unique Markdown note in `Orla Records/Diagnostics/` only for a confirmed vault; no existing note is overwritten. Reports are excluded from model indexing. The report may contain live answers and permitted source paths: inspect it for confidential information before sharing. Settings or vault changes clear displayed results; a saved report remains local. Neither an officer redaction audit nor a proof of correct canonical interpretation is claimed.
+
 ## Version history
+
+- **1.3.0:** User-run installation diagnostic suite, deterministic and synthetic checks, optional live Corpus questions, cancellable report with explicit copy/save controls.
 
 - **1.2.1:** Automatic local Corpus/Liber filename discovery, selected-source confirmation and explicit Ask setup guidance; no manual path entry required for discovered sources.
 

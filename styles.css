@@ -58,3 +58,5 @@
 .orla-canon-row {display:flex;align-items:flex-start;gap:10px;padding:10px;border-bottom:1px solid var(--background-modifier-border);cursor:pointer;overflow-wrap:anywhere;}
 .orla-canon-row input {flex:none;margin-top:3px;}
 .orla-canon-row div {min-width:0;}
+
+.orla-diagnostic-report {max-height:none;user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;}
