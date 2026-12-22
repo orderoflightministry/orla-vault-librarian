@@ -1,5 +1,5 @@
 'use strict';
-// Worker thread receives only the permitted file bytes. No URLs, macro execution, or extracted files.
+// The isolated parser receives only permitted bytes. No URLs, macros, or extracted files.
 const {parentPort,workerData}=require('node:worker_threads');
 const path=require('node:path');
 const {inflateRawSync,crc32}=require('node:zlib');
@@ -41,4 +41,14 @@ async function pdf(data,limits){
 }
 async function extract(data,kind,limits){if(kind==='pdf')return pdf(data,limits);const z=zipParts(data);if(kind==='docx')return word(z,limits);if(kind==='xlsx')return workbook(z,limits);if(kind==='pptx')return presentation(z,limits);throw Error('Unsupported format.');}
 if(parentPort&&workerData){extract(workerData.data,workerData.kind,workerData.limits).then(result=>parentPort.postMessage({ok:true,result}),e=>parentPort.postMessage({ok:false,error:String(e.message||e).slice(0,300)}));}
+// Standalone Node-mode child protocol for Electron renderer hosts.
+if(require.main===module&&process.argv[2]==='--orla-stdin'){
+ const kind=process.argv[3],maxTextBytes=Number(process.argv[4]),maxUnits=Number(process.argv[5]);
+ const emit=m=>process.stdout.write(JSON.stringify(m));
+ (async()=>{
+  if(!['pdf','docx','xlsx','pptx'].includes(kind)||!Number.isSafeInteger(maxTextBytes)||maxTextBytes<1||maxTextBytes>2097152||!Number.isSafeInteger(maxUnits)||maxUnits<1||maxUnits>10000)throw Error('Invalid parser request.');
+  let length=0;const chunks=[];for await(const chunk of process.stdin){length+=chunk.length;if(length>100*1024*1024)throw Error('Document exceeds binary size cap.');chunks.push(chunk);}
+  const result=await extract(Buffer.concat(chunks),kind,{maxTextBytes,maxUnits});emit({ok:true,result});
+ })().catch(e=>emit({ok:false,error:String(e.message||e).slice(0,300)}));
+}
 module.exports={extract,zipParts,xml};

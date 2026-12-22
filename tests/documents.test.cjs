@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test');const assert=require('node:assert/strict');const path=require('node:path');const fs=require('node:fs');const {settings,hash}=require('../src/core');const {extractDocument}=require('../src/documents');const {fixture}=require('./fixture.cjs');const {Agent}=require('../src/agent');const worker=path.resolve(__dirname,'../worker/extract.cjs');const bytes=n=>fs.readFileSync(path.join(__dirname,'fixtures',n));
+const test=require('node:test');const assert=require('node:assert/strict');const path=require('node:path');const fs=require('node:fs');const {settings,hash}=require('../src/core');const {extractDocument,extractWithChild}=require('../src/documents');const {fixture}=require('./fixture.cjs');const {Agent}=require('../src/agent');const worker=path.resolve(__dirname,'../worker/extract.cjs');const bytes=n=>fs.readFileSync(path.join(__dirname,'fixtures',n));
 const parse=(n,overrides={},signal)=>extractDocument(bytes(n),n.split('.').at(-1),settings(overrides),worker,signal);
 function withDocs(raw={}){const f=fixture(raw);f.index.workerPath=worker;f.vault.readBinary=async file=>{const b=file.binary||Buffer.from(file.text||'');return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};f.vault.createBinary=async (p,b)=>{f.calls.push(['createBinary',p]);if(f.files.has(p))throw Error('exists');const file=f.make(p,'');file.binary=Buffer.from(b);file.stat.size=file.binary.length;return file;};const add=(p,n)=>{const file=f.make(p,'');file.binary=bytes(n);file.stat.size=file.binary.length;return file;};return {...f,add};}
 test('real PDF parses separate pages, detects blank page, respects page limit',async()=>{const r=await parse('archive.pdf');assert.equal(r.pages,3);assert.equal(r.emptyUnits,1);assert.equal(r.segments[1].page,2);assert.match(r.segments[1].text,/lavender reserve 48 units/);const capped=await parse('archive.pdf',{maxDocumentUnits:1});assert.equal(capped.partial,true);assert.equal(capped.segments.length,1);});
@@ -14,3 +14,12 @@ test('actual agent tool loop receives document provenance and does not expose ex
 test('binary archival copies and binary revision requests are blocked under governance',async()=>{const f=withDocs();const source=f.add('Library/Register.docx','register.docx');const before=Buffer.from(source.binary);await assert.rejects(f.changes.propose({operation:'archive_copy',path:source.path,reason:'Test archive'}),/Only Markdown/);await assert.rejects(f.changes.propose({operation:'replace_text',path:source.path,old_text:'x',content:'y'}),/Only Markdown/);assert.deepEqual(source.binary,before);assert.equal(f.calls.length,0);});
 test('XLSX shared strings and cached numeric formula results are distinguished from computation',async()=>{const r=await parse('shared.xlsx');assert.equal(r.segments[0].sheet,'Shared Cells');assert.match(r.segments[0].text,/A1: Shared token Omega/);assert.match(r.segments[0].text,/B1: 5 \(formula: =2\+3\)/);});
 test('image-only PDF is reported as unextractable, not fabricated OCR',async()=>{const r=await parse('image-only.pdf');assert.equal(r.pages,1);assert.equal(r.emptyUnits,1);assert.equal(r.segments.length,0);});
+
+test('isolated Node-mode child matches extraction on all four formats and stops on abort',async()=>{
+ const limits={maxTextBytes:512*1024,maxUnits:2000};
+ for(const name of ['archive.pdf','register.docx','inventory.xlsx','briefing.pptx']){
+  const actual=await extractWithChild(bytes(name),name.split('.').at(-1),limits,worker,30);
+  assert.deepEqual(actual,await parse(name));
+ }
+ const ac=new AbortController(),pending=extractWithChild(bytes('archive.pdf'),'pdf',limits,worker,30,ac.signal);ac.abort();await assert.rejects(pending,/Stopped/);
+});
