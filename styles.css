@@ -66,3 +66,9 @@
 .orla-preferences { max-height:72vh; overflow:auto; padding:4px 10px; }
 
 .orla-root, .orla-root button, .orla-root input, .orla-root textarea, .orla-root select, .orla-preferences, .orla-canon-modal {-webkit-app-region:no-drag;}
+
+.orla-dialog { width:min(680px,90vw); max-width:90vw; max-height:85vh; overflow:auto; padding:14px 18px 18px; border:1px solid var(--background-modifier-border); border-radius:10px; background:var(--background-primary); color:var(--text-normal); font-family:var(--font-interface); box-shadow:0 12px 40px rgba(0,0,0,.24); -webkit-app-region:no-drag; }
+.orla-dialog::backdrop { background:rgba(0,0,0,.45); }
+.orla-dialog-top { display:flex; justify-content:flex-end; margin-bottom:4px; }
+.orla-dialog-content h2 { margin-top:0; }
+.orla-dialog-content input,.orla-dialog-content textarea,.orla-dialog-content button { -webkit-app-region:no-drag; }

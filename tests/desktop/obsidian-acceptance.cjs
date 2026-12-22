@@ -99,10 +99,10 @@ async function main(){
  let setting;
  await check('Settings gear, locked boundary notice, profile selection and human confirmation',async()=>{
   setting=await openSettings();await click(panel,'Ask');await click(panel,'Set up governance');await window.getByRole('heading',{name:'Orla · Local AI settings'}).waitFor({timeout:15000});setting=window.locator('.orla-root .orla-content');await click(setting,'Confirm this vault');
-  await row(setting,'Installation profile').getByRole('combobox').selectOption('owner');await click(setting,'Confirm this vault');
-  const m=window.locator('.modal-content').filter({hasText:'Confirm local governance profile'}).last();await click(m,'Confirm');
+  await row(setting,'Installation profile').getByRole('combobox').selectOption('owner');await waitFor(()=>JSON.parse(fs.readFileSync(path.join(plug,'data.json'))).governanceProfile==='owner','owner installation profile persisted');await click(setting,'Confirm this vault');
+  const m=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Confirm local governance profile'}).last();await click(m,'Confirm');
  });
- const modal=window.locator('.modal-content').filter({hasText:'Locate Corpus Canonum'}).last(),field=modal.getByRole('textbox',{name:'Search permitted Canon files'}),confirm=btn(modal,'Confirm selected Canon sources');
+ const modal=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Locate Corpus Canonum'}).last(),field=modal.getByRole('textbox',{name:'Search permitted Canon files'}),confirm=btn(modal,'Confirm selected Canon sources');
  await check('Canon search typing, all nine Latin titles, Search, Clear, selection, Show more and explicit confirmation',async()=>{
   await field.waitFor({timeout:15000});await waitFor(async()=>await confirm.isEnabled(),'initial Canon scan');
   await modal.getByRole('button',{name:/Show more/}).click();assert.equal(await modal.locator('.orla-canon-row').count(),119);
@@ -112,7 +112,7 @@ async function main(){
   await confirm.click();await modal.waitFor({state:'hidden'});assert.ok(fs.readFileSync(path.join(plug,'data.json'),'utf8').includes('Liber Nonus.md'));
  });
  await check('Canon discovery cancel, status check, model discovery and use buttons',async()=>{
-  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Check Canon sources');await contents(window.locator('body'),'All designated Canon sources available.');
+  await click(setting,'Find Canon sources');await click(modal,'Cancel');await click(setting,'Find Canon sources');await click(window.locator('.orla-dialog').filter({has:modal}).last(),'Close');await click(setting,'Check Canon sources');await contents(window.locator('body'),'All designated Canon sources available.');
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-chat'}).getByRole('button',{name:'Use for chat'}).click();
   await click(setting,'Refresh models');await setting.locator('.orla-actions').filter({hasText:'orla-test-embed'}).getByRole('button',{name:'Use for embeddings'}).click();
   const targets=row(setting,'Draft/reference review targets').locator('textarea');await targets.fill('Library/Draft.md');await targets.press('Tab');const toggle=row(setting,'Enable revision review journal').locator('.checkbox-container');await toggle.click();
@@ -137,12 +137,12 @@ async function main(){
  });
  await check('Catalog tab, search, Markdown and Office source links, audit and semantic index',async()=>{
   await click(panel,'Catalog');const q=panel.getByRole('searchbox',{name:'Search vault sources'});await q.fill('calendula');await click(panel,'Search');await panel.locator('.orla-source button').first().click();await q.fill('LX-407');await q.press('Enter');
-  const doc=panel.locator('.orla-source button').filter({hasText:'register.docx'}).first();await doc.click();const m=window.locator('.modal-content').filter({hasText:'Document source'}).last();await click(m,'Open source file');await closeDialog();
+  const doc=panel.locator('.orla-source button').filter({hasText:'register.docx'}).first();await doc.click();const m=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Document source'}).last();await click(m,'Open source file');await closeDialog();
   await click(panel,'Run collection audit');await contents(panel,'Latest completed audit');await panel.locator('.orla-report-section summary').filter({hasText:'Metadata gaps'}).click();const auditLink=panel.locator('.orla-report-section button').first();if(await auditLink.isVisible())await auditLink.click();
   await click(panel,'Build semantic index');await waitFor(async()=>await btn(panel,'Build semantic index').isEnabled(),'semantic index');
  });
  await check('Review tab, staged proposal shortcut, cancel, reject, confirm; journal refresh and both links',async()=>{
-  await click(panel,'Review');await click(panel,'Ask');await click(panel,'New chat');const q=panel.getByRole('textbox',{name:'Question for Orla'});await q.fill('MAKE_REVISION fictional draft');await click(panel,'Send');await click(panel,'Review 1 proposed change(s)');await click(panel,'Record revision…');let m=window.locator('.modal-content').filter({hasText:'Record proposed revision?'}).last();await click(m,'Cancel');await click(panel,'Reject');
+  await click(panel,'Review');await click(panel,'Ask');await click(panel,'New chat');const q=panel.getByRole('textbox',{name:'Question for Orla'});await q.fill('MAKE_REVISION fictional draft');await click(panel,'Send');await click(panel,'Review 1 proposed change(s)');await click(panel,'Record revision…');let m=window.locator('.orla-dialog-content, .modal-content').filter({hasText:'Record proposed revision?'}).last();await click(m,'Cancel');await click(panel,'Reject');
   await click(panel,'Ask');await click(panel,'New chat');await q.fill('MAKE_REVISION fictional draft');await click(panel,'Send');await click(panel,'Review 1 proposed change(s)');await click(panel,'Record revision…');await click(m,'Record proposal');await contents(panel,'No pending revisions');assert.equal(fs.readFileSync(path.join(vault,'Library/Draft.md'),'utf8'),original);
   await click(panel,'Journal');await click(panel,'Refresh');await panel.locator('button').filter({hasText:'Orla Records/Daily/'}).click();await panel.locator('button').filter({hasText:'Orla Records/Proposals/'}).click();
  });
