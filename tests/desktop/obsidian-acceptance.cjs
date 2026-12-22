@@ -74,7 +74,12 @@ async function main(){
  await check('Actual Obsidian application opens the isolated vault',async()=>{
   await window.waitForFunction(()=>window.app?.vault?.getName?.()==='Orla acceptance vault',null,{timeout:60000});
   const info=await window.evaluate(()=>({userAgent:navigator.userAgent,vault:window.app?.vault?.getName?.(),plugin:window.app?.plugins?.manifests?.['orla-vault-librarian']?.version}));console.log('Desktop runtime',JSON.stringify(info));assert.equal(info.vault,'Orla acceptance vault');report.push({name:'Runtime',info});
-  await window.waitForFunction(id=>!!window.app?.plugins?.plugins?.[id],id,{timeout:60000});
+  // Obsidian asks for consent on first open. This vault was constructed by this
+  // test and contains only the known Orla plugin; accept the prompt via real UI.
+  const trust=window.getByRole('button',{name:'Trust author and enable plugins',exact:true});
+  if(await trust.isVisible()){await trust.click();console.log('Accepted first-open trust prompt for the synthetic test vault.');}
+  await window.waitForFunction(id=>!!window.app?.plugins?.plugins?.[id],id,{timeout:30000});
+  const plugin=await window.evaluate(id=>window.app.plugins.plugins[id].manifest.version,id);assert.equal(plugin,'1.3.1');console.log('Loaded Orla plugin '+plugin);
  });
  const panel=window.locator('.orla-root');
  await check('Ribbon button opens Orla and locked Send is disabled',async()=>{
