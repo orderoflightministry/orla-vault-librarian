@@ -52,3 +52,9 @@
 .orla-review-card { display:flex;flex-direction:column;gap:7px;border:1px solid var(--orla-line);border-radius:8px;padding:10px;overflow-wrap:anywhere; }
 .orla-preview { padding:8px;border:1px solid var(--orla-line);background:var(--background-primary-alt);border-radius:5px;white-space:pre-wrap;overflow:auto;max-height:250px;font-size:11px; }
 .orla-confirm p { overflow-wrap:anywhere; }
+
+.orla-canon-modal input[type=search] {width:100%;margin:8px 0;}
+.orla-canon-list {max-height:46vh;overflow:auto;border:1px solid var(--background-modifier-border);border-radius:6px;margin-bottom:10px;}
+.orla-canon-row {display:flex;align-items:flex-start;gap:10px;padding:10px;border-bottom:1px solid var(--background-modifier-border);cursor:pointer;overflow-wrap:anywhere;}
+.orla-canon-row input {flex:none;margin-top:3px;}
+.orla-canon-row div {min-width:0;}
