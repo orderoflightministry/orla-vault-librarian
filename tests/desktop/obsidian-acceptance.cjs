@@ -3,7 +3,9 @@
 // A deterministic local HTTP fixture provides Ollama responses, not real AI inference.
 // No real vault, model service, account, or data is accessed.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
-const {_electron:electron}=require('playwright');
+const {chromium}=require('playwright');
+const {spawn}=require('node:child_process');
+const net=require('node:net');
 const repo=path.resolve(__dirname,'../..'),exe=process.env.OBSIDIAN_EXECUTABLE;
 if(!exe||!fs.existsSync(exe))throw Error('Set OBSIDIAN_EXECUTABLE to the official desktop executable.');
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'orla-desktop-')),vault=path.join(root,'Orla acceptance vault'),config=path.join(root,'config'),home=path.join(root,'home'),appDir=path.join(config,'obsidian'),id='orla-vault-librarian',plug=path.join(vault,'.obsidian','plugins',id);
@@ -25,7 +27,7 @@ json(path.join(vault,'.obsidian','app.json'),{livePreview:true});
 json(path.join(vault,'.obsidian','workspace.json'),{main:{id:'orla-test-main',type:'split',children:[{id:'orla-test-tabs',type:'tabs',children:[{id:'orla-test-leaf',type:'leaf',state:{type:'markdown',state:{file:'Library/Catalog.md',mode:'source',source:false}}}]}],direction:'vertical'},left:{id:'orla-test-left',type:'split',children:[],direction:'horizontal',width:200},right:{id:'orla-test-right',type:'split',children:[],direction:'horizontal',width:460,collapsed:false},active:'orla-test-leaf',lastOpenFiles:['Library/Catalog.md']});
 json(path.join(appDir,'obsidian.json'),{vaults:{'123456789abcdef0':{path:vault,ts:Date.now(),open:true}},safeMode:false});
 fs.mkdirSync(home,{recursive:true});
-let server,app,window;
+let server,app,window,child;
 const reply=(res,payload,status=200)=>{if(res.destroyed)return;res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(payload));};
 server=http.createServer(async(req,res)=>{
  try{
@@ -56,11 +58,22 @@ async function closeDialog(){await window.keyboard.press('Escape');}
 async function main(){
  await new Promise((r,j)=>server.listen(0,'127.0.0.1',r).once('error',j));const host='http://127.0.0.1:'+server.address().port;
  json(path.join(plug,'data.json'),{host,model:'orla-test-chat',embeddingModel:'orla-test-embed',governanceProfile:'locked',includeDocuments:true,excluded:'Private, .obsidian, .trash'});
- app=await electron.launch({executablePath:exe,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],env:{...process.env,HOME:home,XDG_CONFIG_HOME:config},timeout:60000});
- window=await app.firstWindow({timeout:60000});window.on('pageerror',e=>errors.push(e.message));window.on('console',m=>{if(m.type()==='error')console.error('DESKTOP CONSOLE:',m.text());});
+ // The distribution may disable Electron's main-process Node inspector. Use
+ // a real renderer DevTools connection rather than Playwright's Electron launcher.
+ const portServer=net.createServer();await new Promise((r,j)=>portServer.listen(0,'127.0.0.1',r).once('error',j));
+ const debugPort=portServer.address().port;await new Promise(r=>portServer.close(r));
+ const launchLog=fs.createWriteStream(path.join(evidence,'obsidian-launch.log'));
+ child=spawn(exe,['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-address=127.0.0.1','--remote-debugging-port='+debugPort,'--user-data-dir='+appDir],{env:{...process.env,HOME:home,XDG_CONFIG_HOME:config},stdio:['ignore','pipe','pipe']});
+ child.stdout.on('data',b=>{launchLog.write(b);console.log('OBSIDIAN:',String(b).trim());});child.stderr.on('data',b=>{launchLog.write(b);console.error('OBSIDIAN:',String(b).trim());});child.on('error',e=>{errors.push('Desktop process error: '+e.message);console.error(e);});
+ await check('Official Obsidian desktop starts and accepts renderer connection',async()=>{
+   await waitFor(async()=>{if(child.exitCode!==null)throw Error('Obsidian exited with code '+child.exitCode);try{const response=await fetch('http://127.0.0.1:'+debugPort+'/json/version',{signal:AbortSignal.timeout(1000)});return response.ok;}catch{return false;}},'Obsidian renderer debug endpoint',30000);
+   app=await chromium.connectOverCDP('http://127.0.0.1:'+debugPort,{timeout:15000});
+   await waitFor(async()=>{for(const context of app.contexts())for(const page of context.pages()){try{if(await page.evaluate(()=>!!globalThis.app?.vault)){window=page;return true;}}catch{}}return false;},'actual Obsidian vault window',60000);
+   window.on('pageerror',e=>errors.push(e.message));window.on('console',m=>{if(m.type()==='error')console.error('DESKTOP CONSOLE:',m.text());});
+ });
  await check('Actual Obsidian application opens the isolated vault',async()=>{
   await window.waitForFunction(()=>window.app?.vault?.getName?.()==='Orla acceptance vault',null,{timeout:60000});
-  const info=await app.evaluate(({app})=>({name:app.getName(),version:app.getVersion()}));console.log('Desktop runtime',JSON.stringify(info));assert.ok(/obsidian/i.test(info.name));report.push({name:'Runtime',info});
+  const info=await window.evaluate(()=>({userAgent:navigator.userAgent,vault:window.app?.vault?.getName?.(),plugin:window.app?.plugins?.manifests?.['orla-vault-librarian']?.version}));console.log('Desktop runtime',JSON.stringify(info));assert.equal(info.vault,'Orla acceptance vault');report.push({name:'Runtime',info});
   await window.waitForFunction(id=>!!window.app?.plugins?.plugins?.[id],id,{timeout:60000});
  });
  const panel=window.locator('.orla-root');
@@ -126,5 +139,5 @@ async function main(){
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
  if(window)try{await window.screenshot({path:path.join(evidence,'desktop-final.png')});}catch{}
  json(path.join(evidence,'desktop-results.json'),{status:process.exitCode?'FAIL':'PASS',report,errors,requestCount:requests.length,backend:'deterministic HTTP fixture, not Ollama inference'});
- try{await app?.close();}catch{} server.closeAllConnections?.();server.close();fs.rmSync(root,{recursive:true,force:true});
+ try{await app?.close();}catch{} if(child?.exitCode===null){child.kill('SIGTERM');await new Promise(r=>setTimeout(r,1000));if(child.exitCode===null)child.kill('SIGKILL');} server.closeAllConnections?.();server.close();fs.rmSync(root,{recursive:true,force:true});
 });
