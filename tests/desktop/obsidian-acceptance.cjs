@@ -77,7 +77,8 @@ async function main(){
   // Obsidian asks for consent on first open. This vault was constructed by this
   // test and contains only the known Orla plugin; accept the prompt via real UI.
   const trust=window.getByRole('button',{name:'Trust author and enable plugins',exact:true});
-  if(await trust.isVisible()){await trust.click();console.log('Accepted first-open trust prompt for the synthetic test vault.');}
+  await waitFor(async()=>await trust.isVisible()||await window.evaluate(id=>!!window.app?.plugins?.plugins?.[id],id),'first-open vault trust prompt or enabled Orla plugin',30000);
+  if(await trust.isVisible()){await trust.click({timeout:15000});console.log('Accepted first-open trust prompt for the synthetic test vault.');}
   await window.waitForFunction(id=>!!window.app?.plugins?.plugins?.[id],id,{timeout:30000});
   const plugin=await window.evaluate(id=>window.app.plugins.plugins[id].manifest.version,id);assert.equal(plugin,'1.3.1');console.log('Loaded Orla plugin '+plugin);
  });
@@ -142,7 +143,7 @@ async function main(){
  assert.equal(errors.length,0,errors.join('\n'));assert.equal(fs.readFileSync(path.join(vault,'Library/Draft.md'),'utf8'),original);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
- if(window)try{await window.screenshot({path:path.join(evidence,'desktop-final.png')});}catch{}
+ if(window)try{await window.screenshot({path:path.join(evidence,'desktop-final.png')});if(process.exitCode)console.log('Final test window text:',(await window.locator('body').innerText()).slice(0,3500));}catch{}
  json(path.join(evidence,'desktop-results.json'),{status:process.exitCode?'FAIL':'PASS',report,errors,requestCount:requests.length,backend:'deterministic HTTP fixture, not Ollama inference'});
  try{await app?.close();}catch{} if(child?.exitCode===null){child.kill('SIGTERM');await new Promise(r=>setTimeout(r,1000));if(child.exitCode===null)child.kill('SIGKILL');} server.closeAllConnections?.();server.close();fs.rmSync(root,{recursive:true,force:true});
 });
