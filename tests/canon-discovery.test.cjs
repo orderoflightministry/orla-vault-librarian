@@ -36,3 +36,22 @@ test('linked filesystem candidates cannot be discovered, searched or designated'
  fs.unlinkSync(path.join(f.root,a.path));fs.symlinkSync(outside,path.join(f.root,a.path));fs.unlinkSync(path.join(f.root,b.path));fs.linkSync(outside,path.join(f.root,b.path));
  assert.deepEqual(discoverCanon(f.app,f.index.governance),[]);assert.deepEqual(discoverCanon(f.app,f.index.governance,'Liber'),[]);assert.throws(()=>validateCanonSelection(f.app,f.index.governance,[a.path]),/no longer available/);assert.throws(()=>validateCanonSelection(f.app,f.index.governance,[b.path]),/no longer available/);
 });
+test('discovers all nine Latin Liber titles without a Corpus folder, in canonical order',()=>{
+ const f=fixture({scope:'',canonPaths:''});
+ const titles=['Primus','Secundus','Tertius','Quartus','Quintus','Sextus','Septimus','Octavus','Nonus'];
+ for(const t of [...titles].reverse())f.make('Ecclesiastical instruments/LIBER '+t+'.md','fictional text');
+ f.make('000 Wiki/Liber Primus Commentary.md','not authority');f.make('Ecclesiastical instruments/Liber PRIMVS.md','variant');
+ const rows=discoverCanon(f.app,f.index.governance);assert.equal(rows.filter(x=>x.recommended).length,10);
+ assert.deepEqual([...new Set(rows.filter(x=>x.recommended).map(x=>x.order))],[1,2,3,4,5,6,7,8,9]);
+ for(const [i,title] of titles.entries()){const x=classifyCanon('Library/Liber '+title+'.md');assert.equal(x.order,i+1);assert.equal(x.recommended,true);}
+ assert.equal(rows.find(x=>x.path.includes('Commentary')).recommended,false);
+});
+test('Latin, Roman and Arabic Liber queries are equivalent and exact, including classical V orthography',()=>{
+ const f=fixture({scope:'',canonPaths:''});f.make('Library/LIBER PRIMVS.md','fictional');f.make('Library/Liber I.md','fictional');f.make('Library/Liber 1.md','fictional');f.make('Library/Liber II.md','fictional');f.make('1 Folder/Liber X.md','fictional');f.make('Library/Liber Nonus.md','fictional');f.make('Library/Liber IX.docx','fictional');
+ for(const q of ['LIBER PRIMUS','liber primvs','Liber I','Liber 1'])assert.deepEqual(discoverCanon(f.app,f.index.governance,q).map(x=>x.order),[1,1,1]);
+ assert.deepEqual(discoverCanon(f.app,f.index.governance,'Liber Nonus').map(x=>x.order),[9,9]);assert.equal(discoverCanon(f.app,f.index.governance,'PRIMV').length,1);
+});
+test('async discovery yields during broad local scans and cancels before exposing stale results',async()=>{
+ const {discoverCanonAsync}=require('../src/canon-discovery');const f=fixture({scope:'',canonPaths:''});for(let n=0;n<120;n++)f.make('Records/Liber Primus '+n+'.md','fictional');const ac=new AbortController();let yielded=false;const run=discoverCanonAsync(f.app,f.index.governance,'Liber Primus',ac.signal);await new Promise(resolve=>setTimeout(()=>{yielded=true;ac.abort();resolve();},0));assert.equal(await run,null);assert.equal(yielded,true);
+ const found=await discoverCanonAsync(f.app,f.index.governance,'Liber Primus');assert.equal(found.length,120);
+});

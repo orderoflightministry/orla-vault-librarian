@@ -1,0 +1,45 @@
+# Copy to .github/workflows/orla-desktop-test.yml only on an authorized test branch.
+name: Orla desktop acceptance (no release)
+on:
+  push:
+    branches:
+      - 'test/orla-desktop-**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  obsidian-desktop-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and run unit and simulated-interface tests
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
+      - name: Install desktop testing prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libnss3 libgtk-3-0t64 libasound2t64 libgbm1 libxss1 libxtst6
+          npm install --no-save --no-audit --no-fund playwright@1.57.0
+      - name: Obtain official Obsidian desktop app
+        run: |
+          mkdir -p "$RUNNER_TEMP/obsidian"
+          cd "$RUNNER_TEMP/obsidian"
+          curl --fail --location --retry 3 --output Obsidian.AppImage https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.AppImage
+          chmod +x Obsidian.AppImage
+          ./Obsidian.AppImage --appimage-extract >/dev/null
+          echo "OBSIDIAN_EXECUTABLE=$RUNNER_TEMP/obsidian/squashfs-root/obsidian" >> "$GITHUB_ENV"
+      - name: Actual Obsidian UI acceptance (synthetic vault and HTTP fixture only)
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" node tests/desktop/obsidian-acceptance.cjs
+      - name: Record desktop test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orla-desktop-test-evidence
+          path: desktop-test-evidence/
+          if-no-files-found: warn

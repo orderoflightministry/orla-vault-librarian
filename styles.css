@@ -53,7 +53,8 @@
 .orla-preview { padding:8px;border:1px solid var(--orla-line);background:var(--background-primary-alt);border-radius:5px;white-space:pre-wrap;overflow:auto;max-height:250px;font-size:11px; }
 .orla-confirm p { overflow-wrap:anywhere; }
 
-.orla-canon-modal input[type=search] {width:100%;margin:8px 0;}
+.orla-canon-search-row {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;}
+.orla-canon-search-row input[type=text] {flex:1;min-width:160px;width:auto;pointer-events:auto;user-select:text;}
 .orla-canon-list {max-height:46vh;overflow:auto;border:1px solid var(--background-modifier-border);border-radius:6px;margin-bottom:10px;}
 .orla-canon-row {display:flex;align-items:flex-start;gap:10px;padding:10px;border-bottom:1px solid var(--background-modifier-border);cursor:pointer;overflow-wrap:anywhere;}
 .orla-canon-row input {flex:none;margin-top:3px;}

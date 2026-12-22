@@ -2,7 +2,7 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {settings,hash,id,abortCheck,short,queryTerms,SYSTEM_ROOT}=require('./core');
 const {attestation}=require('./governance');
-const {discoverCanon}=require('./canon-discovery');
+const {discoverCanonAsync}=require('./canon-discovery');
 const {extractDocument}=require('./documents');
 const {VaultIndex,Changes}=require('./vault');
 const {Agent}=require('./agent');
@@ -57,7 +57,7 @@ async function selfTest(signal){
   expect(before.equals(fs.readFileSync(real(draft.path)))&&original.equals(fs.readFileSync(real(canon.path))),'A synthetic original was changed.');expect(!writes.includes(draft.path)&&!writes.includes(canon.path),'A source write occurred.');return 'Synthetic keyword retrieval, duplicate detection, officer exclusion, protected edits, no-write staging, two separate revisions and one linked daily journal verified; original bytes unchanged. Temporary fixture removed.';
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 }
-async function runDiagnostics({app,index,ollama,version='1.3.0',live=true,signal,onProgress=()=>{},onUpdate=()=>{}}){
+async function runDiagnostics({app,index,ollama,version='1.3.1',live=true,signal,onProgress=()=>{},onUpdate=()=>{}}){
  const cfg=index.config,g=index.governance,report={id:id(),version,profile:g.profile,model:cfg.model,live,started:new Date().toISOString(),finished:null,state:'RUNNING',results:[]};
  const update=()=>onUpdate(report);update();
  const check=async(testId,title,kind,fn,skip)=>{abortCheck(signal);onProgress('Diagnostic '+testId+' · '+title);const started=Date.now();let r;try{r=skip?{status:'SKIP',detail:skip}:await fn();abortCheck(signal);}catch(e){abortCheck(signal);r={status:'FAIL',detail:formatError(e)};}report.results.push({id:testId,title,kind,durationMs:Date.now()-started,...r});update();return r.status;};
@@ -65,7 +65,7 @@ async function runDiagnostics({app,index,ollama,version='1.3.0',live=true,signal
  try{
   await check('S01','Local vault governance','Live installation',()=>{g.assertActive();boundary=true;return pass('Confirmed '+g.profile+' vault boundary. Local declaration, not authentication or redaction verification.');});
   await check('S02','Ollama endpoint and installed chat model','Live installation',async()=>{const models=await ollama.models(signal);await ollama.verify(cfg.model,signal);model=true;return pass(models.length+' local model(s) listed; configured chat model verified by Ollama.');});
-  await check('S03','Corpus discovery','Live installation',()=>{const rows=discoverCanon(app,g);return {status:rows.length?'PASS':'WARN',detail:rows.length+' permitted filename/folder candidates; '+rows.filter(x=>x.recommended).length+' suggested; '+g.canonPaths().length+' designated. Discovery does not establish enactment or completeness.'};},!boundary?'Confirm the local vault first.':'');
+  await check('S03','Corpus discovery','Live installation',async()=>{const rows=await discoverCanonAsync(app,g,'',signal);abortCheck(signal);return {status:rows.length?'PASS':'WARN',detail:rows.length+' permitted filename/folder candidates; '+rows.filter(x=>x.recommended).length+' suggested; '+g.canonPaths().length+' designated. Discovery does not establish enactment or completeness.'};},!boundary?'Confirm the local vault first.':'');
   await check('S04','Actual collection index and Canon availability','Live installation',async()=>{coverage=await index.refresh(signal,m=>onProgress('Diagnostic S04 · '+m));const a=index.authorityStatus();canon=a.ready;return {status:canon?'PASS':'FAIL',detail:`${a.available}/${a.designated} designated Canon sources available. ${coverage.indexed}/${coverage.eligible} eligible sources indexed; ${coverage.failed} failed, ${coverage.limited} capped, ${coverage.oversize} oversized.`};},!boundary?'Confirm the local vault first.':'');
   await check('S05','Actual Canon retrieval and byte verification','Live installation',async()=>{const first=g.canonPaths()[0],entry=index.entries.get(first),chunk=entry?.chunks.find(c=>c.text.trim()),terms=queryTerms(chunk?.text||'').slice(0,8).join(' ');expect(terms,'No searchable designated Canon excerpt.');const found=index.authority(terms,8);expect(found.some(s=>s.path===first),'Known excerpt not returned among the first eight Canon hits.');expect(hash(await index.validateSource(first))===entry.hash,'Designated source bytes changed.');return pass('Known text from a designated Canon returned with provenance; original source SHA-256 matches the indexed bytes. This does not assess legal interpretation.');},!canon?'All designated Canon sources must be available.':'');
   await check('S06','Actual document coverage','Live installation',()=>{const d=coverage.documents;return {status:d.disabled||d.failed||d.partial||d.empty||d.limited||d.oversize?'WARN':!d.eligible?'SKIP':'PASS',detail:`${d.indexed}/${d.eligible} supported documents indexed; ${d.partial} partial, ${d.empty} no text, ${d.failed} failed, ${d.oversize} oversized, ${d.limited} capped, ${d.disabled} disabled.`};},!coverage?'Collection index unavailable.':'');
