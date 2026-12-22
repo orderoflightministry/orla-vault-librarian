@@ -1,0 +1,9 @@
+{
+  "id": "orla-vault-librarian",
+  "name": "Orla — Vault Librarian",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Local Ollama research agent, knowledge catalog, organizer, and archivist with human-approved changes.",
+  "author": "Ordo Lux · Personal Tools",
+  "isDesktopOnly": true
+}

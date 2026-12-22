@@ -1,0 +1,28 @@
+✔ native mock Ollama HTTP tool loop: read source, stage archive, answer, no writes (74.487971ms)
+✔ unsupported native tools fallback to retrieved-context answer and does not write (5.07472ms)
+✔ tool errors are returned to model for out-of-scope reads and unknown actions (4.025228ms)
+✔ remote model metadata blocks inference before chat (6.611853ms)
+✔ local transport aborts requests and refuses nonloopback endpoints (4.267622ms)
+✔ actual bundled plugin loads with Obsidian API stub and registers views, settings, and commands (12.832928ms)
+✔ scope, exclusions, hidden paths, traversal and system records are unavailable (3.364449ms)
+✔ only loopback URLs and installed-local-shaped model names accepted (1.398023ms)
+✔ line chunking preserves correct positions for line and long-line sources (5.896029ms)
+✔ rank notes by rare query and title tokens; not unrelated documents (2.195228ms)
+✔ duplicates normalize CRLF and outer whitespace, exclude empty notes (1.52866ms)
+✔ index excludes private notes, reports measured coverage and refreshes modified notes (38.733266ms)
+✔ catalog detects duplicate notes, unresolved links, orphan candidates, attachment count, and metadata gaps (12.254722ms)
+✔ size and note caps report partial coverage (1.080818ms)
+✔ semantic embeddings are built only by explicit action, merged with keyword search, invalidated on change (3.646271ms)
+✔ proposals perform no writes, rejection preserves source, approval snapshots and journals edit (4.677896ms)
+✔ stale proposals, opened editors, collisions, excluded paths and delete are blocked (2.567575ms)
+✔ archive copy preserves original bytes, journal captures actual archive path, and record is excluded (0.927228ms)
+✔ move stages destination, uses file manager, backs up, blocks excluded backlink (1.4959ms)
+✔ create never overwrites and may create permitted folders (0.451386ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 296.059098

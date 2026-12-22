@@ -1,0 +1,10 @@
+data.json
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.zip
+*.bundle

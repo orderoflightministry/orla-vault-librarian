@@ -1,0 +1,54 @@
+.orla-root { --orla-line:var(--background-modifier-border); --orla-muted:var(--text-muted); display:flex; flex-direction:column; height:100%; padding:0 !important; overflow:hidden; font-size:var(--font-ui-small); }
+.orla-root * { box-sizing:border-box; }
+.orla-header { display:flex; align-items:center; gap:10px; padding:16px 12px 10px; }
+.orla-mark { width:36px;height:36px;border-radius:10px;background:var(--interactive-accent);color:var(--text-on-accent);display:grid;place-items:center;flex-shrink:0; }
+.orla-mark svg { width:21px;height:21px; }
+.orla-name { margin:0;letter-spacing:.13em;font-size:15px;line-height:1.2;font-weight:750; }
+.orla-subtitle { font-size:11px;color:var(--text-muted);margin-top:3px; }
+.orla-icon-btn { margin-left:auto;display:grid;place-items:center;width:30px;height:30px; }
+.orla-statusbar { display:flex; justify-content:space-between;align-items:center;gap:8px;padding:0 12px 10px; }
+.orla-model { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-muted); }
+.orla-small,.orla-connected { font-size:10px;min-height:23px;padding:2px 7px; }
+.orla-connected { color:var(--text-success); }
+.orla-tabs { display:flex;border-bottom:1px solid var(--orla-line);padding:0 6px;gap:2px; }
+.orla-tabs button { flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;height:auto;padding:8px 2px 7px;font-size:10px;font-weight:600;background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--text-muted); }
+.orla-tabs button svg { width:15px;height:15px; }
+.orla-tabs button.is-active { border-color:var(--interactive-accent);color:var(--text-normal); }
+.orla-status { font-size:10px;color:var(--text-muted);padding:6px 12px;border-bottom:1px solid var(--orla-line);overflow-wrap:anywhere; }
+.orla-stop { align-self:flex-start;margin:5px 12px;font-size:11px; }
+.orla-content { display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto;padding:10px 12px;gap:10px; }
+.orla-content h2 { margin:4px 0 0;font-size:18px;line-height:1.25; }
+.orla-content h4 { margin:3px 0;font-size:13px;overflow-wrap:anywhere; }
+.orla-content p { margin:2px 0;line-height:1.5; }
+.orla-muted,.orla-footnote { color:var(--text-muted);font-size:11px;overflow-wrap:anywhere; }
+.orla-modes,.orla-actions,.orla-search { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
+.orla-modes select { flex:1;min-width:80px; }
+.orla-modes label { font-size:11px;color:var(--text-muted); }
+.orla-chat { flex:1;min-height:80px;overflow:auto;display:flex;flex-direction:column;gap:9px; }
+.orla-welcome { display:flex;flex-direction:column;gap:8px;padding:8px 0; }
+.orla-prompt { display:block;text-align:left;white-space:normal;height:auto;padding:9px;background:var(--background-secondary);border:1px solid var(--orla-line);box-shadow:none;line-height:1.35; }
+.orla-message { padding:10px;border-radius:8px;border:1px solid var(--orla-line);overflow-wrap:anywhere; }
+.orla-message.user { background:var(--background-secondary); }
+.orla-message.assistant { border-left:2px solid var(--interactive-accent); }
+.orla-message-label,.orla-kicker { text-transform:uppercase;font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--text-muted);margin-bottom:5px; }
+.orla-answer { white-space:pre-wrap;line-height:1.55;user-select:text; }
+.orla-citation { display:inline-flex;vertical-align:baseline;line-height:1.2;padding:1px 4px;height:auto;box-shadow:none;font-size:10px;color:var(--text-accent); }
+.orla-source { padding:8px;border:1px solid var(--orla-line);border-radius:6px;overflow:hidden; }
+.orla-message .orla-source { margin-top:5px; }
+.orla-link { color:var(--text-accent);font:inherit;border:0;background:none;box-shadow:none;text-align:left;white-space:normal;height:auto;padding:1px 0;display:block;max-width:100%;overflow-wrap:anywhere; }
+.orla-link:hover { text-decoration:underline; }
+.orla-excerpt { font-size:11px;color:var(--text-muted);white-space:pre-wrap;max-height:120px;overflow:auto;margin-top:5px; }
+.orla-composer { padding-top:8px;border-top:1px solid var(--orla-line);display:flex;flex-direction:column;gap:6px; }
+.orla-composer textarea { width:100%;min-height:86px;resize:vertical;padding:9px; }
+.orla-composer .orla-actions { justify-content:space-between; }
+.orla-search input { flex:1;min-width:80px; }
+.orla-metrics { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+.orla-metric { display:flex;flex-direction:column;gap:3px;border:1px solid var(--orla-line);border-radius:7px;padding:9px;background:var(--background-secondary); }
+.orla-metric strong { font-size:19px;font-weight:650;line-height:1.1;color:var(--text-normal); }
+.orla-metric span { font-size:10px;color:var(--text-muted); }
+.orla-report-section { border:1px solid var(--orla-line);padding:8px;border-radius:6px;overflow-wrap:anywhere; }
+.orla-report-section summary,.orla-message summary,.orla-review-card summary { cursor:pointer;font-weight:600;font-size:11px;margin:4px 0; }
+.orla-report-row { padding:3px 0;border-bottom:1px solid var(--orla-line);font-size:11px; }
+.orla-review-card { display:flex;flex-direction:column;gap:7px;border:1px solid var(--orla-line);border-radius:8px;padding:10px;overflow-wrap:anywhere; }
+.orla-preview { padding:8px;border:1px solid var(--orla-line);background:var(--background-primary-alt);border-radius:5px;white-space:pre-wrap;overflow:auto;max-height:250px;font-size:11px; }
+.orla-confirm p { overflow-wrap:anywhere; }
