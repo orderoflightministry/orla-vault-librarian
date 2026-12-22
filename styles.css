@@ -5,7 +5,8 @@
 .orla-mark svg { width:21px;height:21px; }
 .orla-name { margin:0;letter-spacing:.13em;font-size:15px;line-height:1.2;font-weight:750; }
 .orla-subtitle { font-size:11px;color:var(--text-muted);margin-top:3px; }
-.orla-icon-btn { margin-left:auto;display:grid;place-items:center;width:30px;height:30px; }
+.orla-settings-btn { margin-left:auto; flex-shrink:0; font-size:11px; min-height:30px; padding:4px 8px; }
+.orla-root button svg,.orla-root button svg * { pointer-events:none; }
 .orla-statusbar { display:flex; justify-content:space-between;align-items:center;gap:8px;padding:0 12px 10px; }
 .orla-model { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--text-muted); }
 .orla-small,.orla-connected { font-size:10px;min-height:23px;padding:2px 7px; }
