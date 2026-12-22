@@ -8,3 +8,6 @@ node_modules/
 Thumbs.db
 *.zip
 *.bundle
+# Built distribution carries these exact third-party assets; source clones recreate them with prepare-vendor.cjs.
+/vendor/pdfjs/
+/vendor/sax/

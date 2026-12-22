@@ -1,1 +1,14 @@
-{"name":"orla-vault-librarian","version":"1.0.0","private":true,"scripts":{"build":"node build.cjs","test":"node --test tests/*.test.cjs"}}
+{
+  "name": "orla-vault-librarian",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "prepare-vendor": "node prepare-vendor.cjs",
+    "build": "node prepare-vendor.cjs && node build.cjs",
+    "test": "node prepare-vendor.cjs && node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "5.6.205",
+    "sax": "1.6.1"
+  }
+}

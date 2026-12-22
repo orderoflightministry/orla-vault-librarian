@@ -1,28 +1,77 @@
-✔ native mock Ollama HTTP tool loop: read source, stage archive, answer, no writes (74.487971ms)
-✔ unsupported native tools fallback to retrieved-context answer and does not write (5.07472ms)
-✔ tool errors are returned to model for out-of-scope reads and unknown actions (4.025228ms)
-✔ remote model metadata blocks inference before chat (6.611853ms)
-✔ local transport aborts requests and refuses nonloopback endpoints (4.267622ms)
-✔ actual bundled plugin loads with Obsidian API stub and registers views, settings, and commands (12.832928ms)
-✔ scope, exclusions, hidden paths, traversal and system records are unavailable (3.364449ms)
-✔ only loopback URLs and installed-local-shaped model names accepted (1.398023ms)
-✔ line chunking preserves correct positions for line and long-line sources (5.896029ms)
-✔ rank notes by rare query and title tokens; not unrelated documents (2.195228ms)
-✔ duplicates normalize CRLF and outer whitespace, exclude empty notes (1.52866ms)
-✔ index excludes private notes, reports measured coverage and refreshes modified notes (38.733266ms)
-✔ catalog detects duplicate notes, unresolved links, orphan candidates, attachment count, and metadata gaps (12.254722ms)
-✔ size and note caps report partial coverage (1.080818ms)
-✔ semantic embeddings are built only by explicit action, merged with keyword search, invalidated on change (3.646271ms)
-✔ proposals perform no writes, rejection preserves source, approval snapshots and journals edit (4.677896ms)
-✔ stale proposals, opened editors, collisions, excluded paths and delete are blocked (2.567575ms)
-✔ archive copy preserves original bytes, journal captures actual archive path, and record is excluded (0.927228ms)
-✔ move stages destination, uses file manager, backs up, blocks excluded backlink (1.4959ms)
-✔ create never overwrites and may create permitted folders (0.451386ms)
-ℹ tests 20
+✔ native mock Ollama HTTP tool loop: read source, stage archive, answer, no writes (49.445942ms)
+✔ unsupported native tools fallback to retrieved-context answer and does not write (2.793363ms)
+✔ tool errors are returned to model for out-of-scope reads and unknown actions (3.287495ms)
+✔ remote model metadata blocks inference before chat (6.113438ms)
+✔ local transport aborts requests and refuses nonloopback endpoints (2.738591ms)
+✔ actual bundled plugin loads with Obsidian API stub and registers views, settings, and commands (12.812885ms)
+✔ scope, exclusions, hidden paths, traversal and system records are unavailable (6.722051ms)
+✔ only loopback URLs and installed-local-shaped model names accepted (1.355275ms)
+✔ line chunking preserves correct positions for line and long-line sources (4.681097ms)
+✔ rank notes by rare query and title tokens; not unrelated documents (1.426081ms)
+✔ duplicates normalize CRLF and outer whitespace, exclude empty notes (4.327146ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+✔ real PDF parses separate pages, detects blank page, respects page limit (602.228946ms)
+✔ real DOCX extracts paragraphs, table cells, and headers (114.668598ms)
+✔ real XLSX preserves named sheet and range, labels cached value absence and formula (178.183791ms)
+✔ real PPTX follows presentation order and distinguishes speaker notes (150.436265ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+✔ encrypted PDFs, unsafe ZIP paths, and XML DTDs fail without inventing text (685.888871ms)
+✔ document worker cancellation and binary input cap are enforced (48.007723ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+✔ integrated index searches four real formats, preserves source metadata and reports failures (970.551401ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+✔ document toggle, file caps, and modification invalidation are respected (440.868707ms)
+✔ actual agent tool loop receives document provenance and does not expose excluded files (111.023282ms)
+✔ binary archival copy is pending-only, hash-verified, preserves exact original, and remains excluded (5.342395ms)
+✔ binary edits are blocked and stale binary archive proposals fail (3.125318ms)
+✔ XLSX shared strings and cached numeric formula results are distinguished from computation (69.456355ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- /workspace/scratch/716f8b29116d/orla-vault-librarian/vendor/pdfjs/pdf.mjs".
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+✔ image-only PDF is reported as unextractable, not fabricated OCR (218.380543ms)
+✔ index excludes private notes, reports measured coverage and refreshes modified notes (37.272236ms)
+✔ catalog detects duplicate notes, unresolved links, orphan candidates, attachment count, and metadata gaps (5.723813ms)
+✔ size and note caps report partial coverage (1.863007ms)
+✔ semantic embeddings are built only by explicit action, merged with keyword search, invalidated on change (7.246759ms)
+✔ proposals perform no writes, rejection preserves source, approval snapshots and journals edit (3.550891ms)
+✔ stale proposals, opened editors, collisions, excluded paths and delete are blocked (0.821374ms)
+✔ archive copy preserves original bytes, journal captures actual archive path, and record is excluded (0.587752ms)
+✔ move stages destination, uses file manager, backs up, blocks excluded backlink (0.95925ms)
+✔ create never overwrites and may create permitted folders (0.5326ms)
+ℹ tests 33
 ℹ suites 0
-ℹ pass 20
+ℹ pass 33
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 296.059098
+ℹ duration_ms 3925.969376
